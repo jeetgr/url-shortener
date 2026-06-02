@@ -1,15 +1,21 @@
 package dev.jeetgr.url_shortener.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
-
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -22,7 +28,7 @@ public class GlobalExceptionHandler {
                 .getFieldErrors()
                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
 
-        return new ApiErrorResponse(Instant.now(), 400, errors);
+        return new ApiErrorResponse(Instant.now(), HttpStatus.BAD_REQUEST.value(), errors);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
@@ -33,6 +39,22 @@ public class GlobalExceptionHandler {
 
         errors.put("email", exception.getMessage());
 
-        return new ApiErrorResponse(Instant.now(), 409, errors);
+        return new ApiErrorResponse(Instant.now(), HttpStatus.CONFLICT.value(), errors);
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ApiErrorResponse handleGenericException(Exception exception) {
+
+        log.error("Unhandled exception occurred", exception);
+
+        Map<String, String> errors = new HashMap<>();
+
+        errors.put("server", "Internal server error");
+
+        return new ApiErrorResponse(
+                Instant.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                errors);
     }
 }

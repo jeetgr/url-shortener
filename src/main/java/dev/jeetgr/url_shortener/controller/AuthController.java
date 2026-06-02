@@ -16,7 +16,9 @@ import dev.jeetgr.url_shortener.dto.auth.RegisterRequest;
 import dev.jeetgr.url_shortener.dto.auth.RegisterResponse;
 import dev.jeetgr.url_shortener.security.CustomUserDetails;
 import dev.jeetgr.url_shortener.service.AuthService;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -57,5 +59,17 @@ public class AuthController {
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
         return new CurrentUserResponse(userDetails.getId(), userDetails.getUsername());
+    }
+
+    @PostMapping("/logout")
+    public void logout(
+            HttpServletRequest request,
+            HttpServletResponse response) throws ServletException {
+
+        request.logout();
+
+        request.getSession().invalidate();
+
+        SecurityContextHolder.clearContext();
     }
 }
