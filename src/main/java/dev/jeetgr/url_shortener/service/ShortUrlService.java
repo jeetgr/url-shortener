@@ -9,6 +9,8 @@ import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
 import dev.jeetgr.url_shortener.dto.shorturl.ShortUrlResponse;
 import dev.jeetgr.url_shortener.entity.ShortUrl;
 import dev.jeetgr.url_shortener.entity.User;
+import dev.jeetgr.url_shortener.exception.ShortUrlExpiredException;
+import dev.jeetgr.url_shortener.exception.ShortUrlNotFoundException;
 import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
 import dev.jeetgr.url_shortener.util.ShortCodeGenerator;
 import jakarta.transaction.Transactional;
@@ -42,5 +44,21 @@ public class ShortUrlService {
                 shortUrl.getShortCode(),
                 shortUrl.getClickCount(),
                 shortUrl.getCreatedAt());
+    }
+
+    @Transactional
+    public String getOriginalUrl(String shortCode) {
+
+        ShortUrl shortUrl = shortUrlRepository
+                .findByShortCode(shortCode)
+                .orElseThrow(ShortUrlNotFoundException::new);
+
+        if (shortUrl.getExpiresAt() != null && shortUrl.getExpiresAt().isBefore(Instant.now())) {
+            throw new ShortUrlExpiredException();
+        }
+
+        shortUrl.setClickCount(shortUrl.getClickCount() + 1L);
+
+        return shortUrl.getOriginalUrl();
     }
 }

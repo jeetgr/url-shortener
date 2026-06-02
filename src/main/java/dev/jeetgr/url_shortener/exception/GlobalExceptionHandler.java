@@ -42,6 +42,28 @@ public class GlobalExceptionHandler {
         return new ApiErrorResponse(Instant.now(), HttpStatus.CONFLICT.value(), errors);
     }
 
+    @ExceptionHandler(ShortUrlNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiErrorResponse handleShortUrlNotFound(ShortUrlNotFoundException exception) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        errors.put("shortCode", exception.getMessage());
+
+        return new ApiErrorResponse(Instant.now(), HttpStatus.NOT_FOUND.value(), errors);
+    }
+
+    @ExceptionHandler(ShortUrlExpiredException.class)
+    @ResponseStatus(HttpStatus.GONE)
+    public ApiErrorResponse handleShortUrlExpired(ShortUrlExpiredException exception) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        errors.put("shortCode", exception.getMessage());
+
+        return new ApiErrorResponse(Instant.now(), HttpStatus.GONE.value(), errors);
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiErrorResponse handleGenericException(Exception exception) {
