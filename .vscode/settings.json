@@ -19,5 +19,5 @@
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
   "sql-formatter.uppercase": true,
-  "sql-formatter.linesBetweenQueries": 2
+  "sql-formatter.linesBetweenQueries": 2,
 }
