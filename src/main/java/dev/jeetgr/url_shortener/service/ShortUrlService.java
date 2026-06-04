@@ -4,8 +4,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import dev.jeetgr.url_shortener.dto.PageResponse;
 import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
 import dev.jeetgr.url_shortener.dto.shorturl.ShortUrlResponse;
 import dev.jeetgr.url_shortener.entity.ShortUrl;
@@ -73,10 +76,15 @@ public class ShortUrlService {
         return shortUrl.getOriginalUrl();
     }
 
-    public List<ShortUrlResponse> getUserShortUrls(CurrentUser currentUser) {
+    public PageResponse<ShortUrlResponse> getUserShortUrls(CurrentUser currentUser, Pageable pageable) {
 
-        return shortUrlRepository
-                .findAllByUserId(currentUser.getId())
+        Page<ShortUrl> page = shortUrlRepository
+                .findAllByUserId(
+                        currentUser.getId(),
+                        pageable);
+
+        List<ShortUrlResponse> items = page
+                .getContent()
                 .stream()
                 .map(shortUrl -> new ShortUrlResponse(
                         shortUrl.getId(),
@@ -85,6 +93,14 @@ public class ShortUrlService {
                         shortUrl.getClickCount(),
                         shortUrl.getCreatedAt()))
                 .toList();
+
+        return new PageResponse<>(
+                items,
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.hasNext());
     }
 
     @SuppressWarnings("null")

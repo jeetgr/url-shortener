@@ -1,9 +1,10 @@
 package dev.jeetgr.url_shortener.repository;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import dev.jeetgr.url_shortener.entity.ShortUrl;
@@ -13,7 +14,7 @@ public interface ShortUrlRepository
 
     Optional<ShortUrl> findByShortCode(String shortCode);
 
-    List<ShortUrl> findAllByUserId(UUID userId);
+    Page<ShortUrl> findAllByUserId(UUID userId, Pageable pageable);
 
     Optional<ShortUrl> findByIdAndUserId(UUID id, UUID userId);
 }
