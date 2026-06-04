@@ -1,11 +1,11 @@
 package dev.jeetgr.url_shortener.exception;
 
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,66 +28,51 @@ public class GlobalExceptionHandler {
                 .getFieldErrors()
                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
 
-        return new ApiErrorResponse(Instant.now(), HttpStatus.BAD_REQUEST.value(), errors);
+        return ApiErrorResponse.of(HttpStatus.BAD_REQUEST.value(), errors);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiErrorResponse handleEmailAlreadyExists(EmailAlreadyExistsException exception) {
 
-        Map<String, String> errors = new HashMap<>();
-
-        errors.put("email", exception.getMessage());
-
-        return new ApiErrorResponse(Instant.now(), HttpStatus.CONFLICT.value(), errors);
+        return ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "email", exception.getMessage());
     }
 
     @ExceptionHandler(ShortUrlNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiErrorResponse handleShortUrlNotFound(ShortUrlNotFoundException exception) {
 
-        Map<String, String> errors = new HashMap<>();
-
-        errors.put("shortCode", exception.getMessage());
-
-        return new ApiErrorResponse(Instant.now(), HttpStatus.NOT_FOUND.value(), errors);
+        return ApiErrorResponse.of(HttpStatus.NOT_FOUND.value(), "shortCode", exception.getMessage());
     }
 
     @ExceptionHandler(ShortUrlExpiredException.class)
     @ResponseStatus(HttpStatus.GONE)
     public ApiErrorResponse handleShortUrlExpired(ShortUrlExpiredException exception) {
 
-        Map<String, String> errors = new HashMap<>();
-
-        errors.put("shortCode", exception.getMessage());
-
-        return new ApiErrorResponse(Instant.now(), HttpStatus.GONE.value(), errors);
+        return ApiErrorResponse.of(HttpStatus.GONE.value(), "shortCode", exception.getMessage());
     }
 
     @ExceptionHandler(ShortUrlAccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiErrorResponse handleShortUrlAccessDenied(ShortUrlAccessDeniedException exception) {
 
-        Map<String, String> errors = new HashMap<>();
-
-        errors.put("authorization", exception.getMessage());
-
-        return new ApiErrorResponse(Instant.now(), HttpStatus.FORBIDDEN.value(), errors);
+        return ApiErrorResponse.of(HttpStatus.FORBIDDEN.value(), "authorization", exception.getMessage());
     }
 
     @ExceptionHandler(ShortCodeAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ApiErrorResponse handleShortCodeAlreadyExists(
-            ShortCodeAlreadyExistsException exception) {
+    public ApiErrorResponse handleShortCodeAlreadyExists(ShortCodeAlreadyExistsException exception) {
 
-        Map<String, String> errors = new HashMap<>();
+        return ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "shortCode", exception.getMessage());
+    }
 
-        errors.put("shortCode", exception.getMessage());
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiErrorResponse handleDataIntegrityViolation(DataIntegrityViolationException exception) {
 
-        return new ApiErrorResponse(
-                Instant.now(),
-                HttpStatus.CONFLICT.value(),
-                errors);
+        log.error("Database constraint violation", exception);
+
+        return ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "database", "Database constraint violation");
     }
 
     @ExceptionHandler(Exception.class)
@@ -96,13 +81,6 @@ public class GlobalExceptionHandler {
 
         log.error("Unhandled exception occurred", exception);
 
-        Map<String, String> errors = new HashMap<>();
-
-        errors.put("server", "Internal server error");
-
-        return new ApiErrorResponse(
-                Instant.now(),
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                errors);
+        return ApiErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR.value(), "server", "Internal server error");
     }
 }
