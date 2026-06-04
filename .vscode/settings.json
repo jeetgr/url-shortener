@@ -21,4 +21,9 @@
   "files.insertFinalNewline": true,
   "sql-formatter.uppercase": true,
   "sql-formatter.linesBetweenQueries": 2,
+  "java.test.config": {
+    "vmArgs": [
+      "-Duser.timezone=UTC"
+    ]
+  }
 }

@@ -8,6 +8,7 @@
       "mainClass": "dev.jeetgr.url_shortener.UrlShortenerApplication",
       "projectName": "url-shortener",
       "args": "",
+      "vmArgs": "-Duser.timezone=UTC",
       "envFile": "${workspaceFolder}/.env"
     }
   ]
