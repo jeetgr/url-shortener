@@ -35,4 +35,9 @@ public class CustomUserDetails implements UserDetails {
     public UUID getId() {
         return user.getId();
     }
+
+    public CurrentUser getCurrentUser() {
+
+        return new CurrentUser(user.getId(), user.getEmail());
+    }
 }

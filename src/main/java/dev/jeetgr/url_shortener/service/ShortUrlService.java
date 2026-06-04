@@ -14,6 +14,8 @@ import dev.jeetgr.url_shortener.exception.ShortUrlAccessDeniedException;
 import dev.jeetgr.url_shortener.exception.ShortUrlExpiredException;
 import dev.jeetgr.url_shortener.exception.ShortUrlNotFoundException;
 import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
+import dev.jeetgr.url_shortener.repository.UserRepository;
+import dev.jeetgr.url_shortener.security.CurrentUser;
 import dev.jeetgr.url_shortener.util.ShortCodeGenerator;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +26,17 @@ public class ShortUrlService {
 
     private final ShortUrlRepository shortUrlRepository;
 
+    private final UserRepository userRepository;
+
     @Transactional
     public ShortUrlResponse create(
             CreateShortUrlRequest request,
-            User user) {
+            CurrentUser currentUser) {
+
+        @SuppressWarnings("null")
+        User user = userRepository
+                .findById(currentUser.getId())
+                .orElseThrow();
 
         ShortUrl shortUrl = new ShortUrl();
 
@@ -64,10 +73,10 @@ public class ShortUrlService {
         return shortUrl.getOriginalUrl();
     }
 
-    public List<ShortUrlResponse> getUserShortUrls(User user) {
+    public List<ShortUrlResponse> getUserShortUrls(CurrentUser currentUser) {
 
         return shortUrlRepository
-                .findAllByUserId(user.getId())
+                .findAllByUserId(currentUser.getId())
                 .stream()
                 .map(shortUrl -> new ShortUrlResponse(
                         shortUrl.getId(),
@@ -80,10 +89,10 @@ public class ShortUrlService {
 
     @SuppressWarnings("null")
     @Transactional
-    public void delete(UUID shortUrlId, User user) {
+    public void delete(UUID shortUrlId, CurrentUser currentUser) {
 
         ShortUrl shortUrl = shortUrlRepository
-                .findByIdAndUserId(shortUrlId, user.getId())
+                .findByIdAndUserId(shortUrlId, currentUser.getId())
                 .orElseThrow(ShortUrlAccessDeniedException::new);
 
         shortUrlRepository.delete(shortUrl);
