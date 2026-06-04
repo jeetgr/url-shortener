@@ -13,6 +13,7 @@ import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
 import dev.jeetgr.url_shortener.dto.shorturl.ShortUrlResponse;
 import dev.jeetgr.url_shortener.entity.ShortUrl;
 import dev.jeetgr.url_shortener.entity.User;
+import dev.jeetgr.url_shortener.exception.ShortCodeAlreadyExistsException;
 import dev.jeetgr.url_shortener.exception.ShortUrlAccessDeniedException;
 import dev.jeetgr.url_shortener.exception.ShortUrlExpiredException;
 import dev.jeetgr.url_shortener.exception.ShortUrlNotFoundException;
@@ -45,9 +46,34 @@ public class ShortUrlService {
 
         shortUrl.setId(UUID.randomUUID());
         shortUrl.setOriginalUrl(request.getOriginalUrl());
-        shortUrl.setShortCode(ShortCodeGenerator.generate());
+
+        String shortCode;
+
+        if (request.getCustomAlias() != null
+                && !request.getCustomAlias().isBlank()) {
+
+            shortCode = request.getCustomAlias();
+
+            if (shortUrlRepository
+                    .findByShortCode(shortCode)
+                    .isPresent()) {
+                throw new ShortCodeAlreadyExistsException();
+            }
+
+        } else {
+
+            do {
+                shortCode = ShortCodeGenerator.generate();
+
+            } while (shortUrlRepository
+                    .findByShortCode(shortCode)
+                    .isPresent());
+        }
+
+        shortUrl.setShortCode(shortCode);
         shortUrl.setClickCount(0L);
         shortUrl.setCreatedAt(Instant.now());
+        shortUrl.setExpiresAt(request.getExpiresAt());
         shortUrl.setUser(user);
 
         shortUrlRepository.save(shortUrl);

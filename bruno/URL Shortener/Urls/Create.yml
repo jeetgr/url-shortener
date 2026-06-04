@@ -10,7 +10,9 @@ http:
     type: json
     data: |-
       {
-        "originalUrl": "https://google.com"
+        "originalUrl": "https://google.com",
+        "customAlias": "google",
+        "expiresAt": "2026-12-31T00:00:00Z"
       }
   auth: inherit
 

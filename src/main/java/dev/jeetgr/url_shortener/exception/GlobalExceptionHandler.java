@@ -75,6 +75,21 @@ public class GlobalExceptionHandler {
         return new ApiErrorResponse(Instant.now(), HttpStatus.FORBIDDEN.value(), errors);
     }
 
+    @ExceptionHandler(ShortCodeAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiErrorResponse handleShortCodeAlreadyExists(
+            ShortCodeAlreadyExistsException exception) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        errors.put("shortCode", exception.getMessage());
+
+        return new ApiErrorResponse(
+                Instant.now(),
+                HttpStatus.CONFLICT.value(),
+                errors);
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiErrorResponse handleGenericException(Exception exception) {
