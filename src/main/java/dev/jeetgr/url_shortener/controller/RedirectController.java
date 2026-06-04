@@ -22,9 +22,15 @@ public class RedirectController {
 
         String originalUrl = shortUrlService.getOriginalUrl(shortCode);
 
+        URI uri = URI.create(originalUrl);
+
+        if (uri == null) {
+            return ResponseEntity.notFound().build();
+        }
+
         return ResponseEntity
                 .status(HttpStatus.FOUND)
-                .location(URI.create(originalUrl))
+                .location(uri)
                 .build();
     }
 }
