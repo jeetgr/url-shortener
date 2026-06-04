@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,8 @@ public class ShortUrlService {
     private final ShortUrlRepository shortUrlRepository;
 
     private final UserRepository userRepository;
+
+    private final AnalyticsService analyticsService;
 
     @Transactional
     public ShortUrlResponse create(
@@ -86,8 +89,8 @@ public class ShortUrlService {
                 shortUrl.getCreatedAt());
     }
 
-    @Transactional
-    public String getOriginalUrl(String shortCode) {
+    @Cacheable(value = "shortUrls", key = "#shortCode")
+    public String getCachedOriginalUrl(String shortCode) {
 
         ShortUrl shortUrl = shortUrlRepository
                 .findByShortCode(shortCode)
@@ -97,9 +100,14 @@ public class ShortUrlService {
             throw new ShortUrlExpiredException();
         }
 
-        shortUrl.setClickCount(shortUrl.getClickCount() + 1L);
-
         return shortUrl.getOriginalUrl();
+    }
+
+    public String redirect(String shortCode) {
+
+        analyticsService.incrementClickCount(shortCode);
+
+        return getCachedOriginalUrl(shortCode);
     }
 
     public PageResponse<ShortUrlResponse> getUserShortUrls(CurrentUser currentUser, Pageable pageable) {

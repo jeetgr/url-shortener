@@ -20,7 +20,7 @@ public class RedirectController {
     @GetMapping("/{shortCode}")
     public ResponseEntity<Void> redirect(@PathVariable String shortCode) {
 
-        String originalUrl = shortUrlService.getOriginalUrl(shortCode);
+        String originalUrl = shortUrlService.redirect(shortCode);
 
         URI uri = URI.create(originalUrl);
 
