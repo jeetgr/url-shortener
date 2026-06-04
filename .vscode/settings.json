@@ -3,6 +3,7 @@
   "editor.insertSpaces": true,
   "editor.detectIndentation": true,
   "editor.formatOnSave": true,
+  "explorer.compactFolders": true,
   "editor.wordWrap": "on",
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit"

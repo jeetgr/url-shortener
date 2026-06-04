@@ -1,6 +1,7 @@
 package dev.jeetgr.url_shortener.service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -9,6 +10,7 @@ import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
 import dev.jeetgr.url_shortener.dto.shorturl.ShortUrlResponse;
 import dev.jeetgr.url_shortener.entity.ShortUrl;
 import dev.jeetgr.url_shortener.entity.User;
+import dev.jeetgr.url_shortener.exception.ShortUrlAccessDeniedException;
 import dev.jeetgr.url_shortener.exception.ShortUrlExpiredException;
 import dev.jeetgr.url_shortener.exception.ShortUrlNotFoundException;
 import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
@@ -60,5 +62,30 @@ public class ShortUrlService {
         shortUrl.setClickCount(shortUrl.getClickCount() + 1L);
 
         return shortUrl.getOriginalUrl();
+    }
+
+    public List<ShortUrlResponse> getUserShortUrls(User user) {
+
+        return shortUrlRepository
+                .findAllByUserId(user.getId())
+                .stream()
+                .map(shortUrl -> new ShortUrlResponse(
+                        shortUrl.getId(),
+                        shortUrl.getOriginalUrl(),
+                        shortUrl.getShortCode(),
+                        shortUrl.getClickCount(),
+                        shortUrl.getCreatedAt()))
+                .toList();
+    }
+
+    @SuppressWarnings("null")
+    @Transactional
+    public void delete(UUID shortUrlId, User user) {
+
+        ShortUrl shortUrl = shortUrlRepository
+                .findByIdAndUserId(shortUrlId, user.getId())
+                .orElseThrow(ShortUrlAccessDeniedException::new);
+
+        shortUrlRepository.delete(shortUrl);
     }
 }

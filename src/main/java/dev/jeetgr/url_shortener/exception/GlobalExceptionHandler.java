@@ -64,6 +64,17 @@ public class GlobalExceptionHandler {
         return new ApiErrorResponse(Instant.now(), HttpStatus.GONE.value(), errors);
     }
 
+    @ExceptionHandler(ShortUrlAccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiErrorResponse handleShortUrlAccessDenied(ShortUrlAccessDeniedException exception) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        errors.put("authorization", exception.getMessage());
+
+        return new ApiErrorResponse(Instant.now(), HttpStatus.FORBIDDEN.value(), errors);
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiErrorResponse handleGenericException(Exception exception) {

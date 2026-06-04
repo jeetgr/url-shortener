@@ -1,0 +1,19 @@
+info:
+  name: Delete Url
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{api-url}}/urls/:shortUrlId"
+  params:
+    - name: shortUrlId
+      value: 66c8b190-c70a-4380-8a84-dffa9df7439b
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
