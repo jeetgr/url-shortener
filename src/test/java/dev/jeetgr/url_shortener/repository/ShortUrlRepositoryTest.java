@@ -11,12 +11,13 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import org.junit.jupiter.api.Test;
 
+import dev.jeetgr.url_shortener.AbstractPostgresTest;
 import dev.jeetgr.url_shortener.entity.ShortUrl;
 import dev.jeetgr.url_shortener.entity.User;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-public class ShortUrlRepositoryTest {
+class ShortUrlRepositoryTest extends AbstractPostgresTest {
 
     @Autowired
     private ShortUrlRepository shortUrlRepository;
@@ -33,19 +34,21 @@ public class ShortUrlRepositoryTest {
         user.setPasswordHash("password");
         user.setCreatedAt(Instant.now());
 
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
+
+        String shortCode = UUID.randomUUID().toString().substring(0, 8);
 
         var shortUrl = new ShortUrl();
 
         shortUrl.setId(UUID.randomUUID());
         shortUrl.setOriginalUrl("https://google.com");
-        shortUrl.setShortCode("google123");
+        shortUrl.setShortCode(shortCode);
         shortUrl.setClickCount(0L);
         shortUrl.setCreatedAt(Instant.now());
         shortUrl.setUser(user);
-        shortUrlRepository.save(shortUrl);
+        shortUrlRepository.saveAndFlush(shortUrl);
 
-        var result = shortUrlRepository.findByShortCode("google123");
+        var result = shortUrlRepository.findByShortCode(shortCode);
 
         assertThat(result).isPresent();
 
