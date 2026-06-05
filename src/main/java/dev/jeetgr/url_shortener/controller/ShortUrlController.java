@@ -2,6 +2,8 @@ package dev.jeetgr.url_shortener.controller;
 
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -14,13 +16,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 import dev.jeetgr.url_shortener.dto.PageResponse;
 import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
 import dev.jeetgr.url_shortener.dto.shorturl.ShortUrlResponse;
 import dev.jeetgr.url_shortener.security.CustomUserDetails;
 import dev.jeetgr.url_shortener.service.ShortUrlService;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/urls")
@@ -31,9 +33,7 @@ public class ShortUrlController {
 
     @PostMapping
     public ShortUrlResponse create(
-            @Valid @RequestBody CreateShortUrlRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
+            @Valid @RequestBody CreateShortUrlRequest request, @AuthenticationPrincipal CustomUserDetails userDetails) {
         return shortUrlService.create(request, userDetails.getCurrentUser());
     }
 
@@ -41,15 +41,11 @@ public class ShortUrlController {
     public PageResponse<ShortUrlResponse> getUserShortUrls(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PageableDefault(size = 20, sort = "createdAt", direction = Direction.DESC) Pageable pageable) {
-
         return shortUrlService.getUserShortUrls(userDetails.getCurrentUser(), pageable);
     }
 
     @DeleteMapping("/{shortUrlId}")
-    public void deleteShortUrl(
-            @PathVariable UUID shortUrlId,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
+    public void deleteShortUrl(@PathVariable UUID shortUrlId, @AuthenticationPrincipal CustomUserDetails userDetails) {
         shortUrlService.delete(shortUrlId, userDetails.getCurrentUser());
     }
 }

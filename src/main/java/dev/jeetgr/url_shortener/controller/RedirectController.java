@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-import dev.jeetgr.url_shortener.service.ShortUrlService;
 import lombok.RequiredArgsConstructor;
+
+import dev.jeetgr.url_shortener.service.ShortUrlService;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,7 +20,6 @@ public class RedirectController {
 
     @GetMapping("/{shortCode}")
     public ResponseEntity<Void> redirect(@PathVariable String shortCode) {
-
         String originalUrl = shortUrlService.redirect(shortCode);
 
         URI uri = URI.create(originalUrl);
@@ -28,9 +28,6 @@ public class RedirectController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity
-                .status(HttpStatus.FOUND)
-                .location(uri)
-                .build();
+        return ResponseEntity.status(HttpStatus.FOUND).location(uri).build();
     }
 }

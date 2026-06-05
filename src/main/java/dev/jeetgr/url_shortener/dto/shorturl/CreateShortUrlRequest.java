@@ -3,6 +3,7 @@ package dev.jeetgr.url_shortener.dto.shorturl;
 import java.time.Instant;
 
 import jakarta.validation.constraints.Pattern;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

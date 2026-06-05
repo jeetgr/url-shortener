@@ -12,9 +12,7 @@ import org.springframework.data.repository.query.Param;
 
 import dev.jeetgr.url_shortener.entity.ShortUrl;
 
-public interface ShortUrlRepository
-        extends JpaRepository<ShortUrl, UUID> {
-
+public interface ShortUrlRepository extends JpaRepository<ShortUrl, UUID> {
     Optional<ShortUrl> findByShortCode(String shortCode);
 
     Page<ShortUrl> findAllByUserId(UUID userId, Pageable pageable);

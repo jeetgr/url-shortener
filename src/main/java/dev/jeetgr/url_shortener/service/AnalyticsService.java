@@ -1,11 +1,13 @@
 package dev.jeetgr.url_shortener.service;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -16,7 +18,6 @@ public class AnalyticsService {
     @Async
     @Transactional
     public void incrementClickCount(String shortCode) {
-
         shortUrlRepository.incrementClickCount(shortCode);
     }
 }

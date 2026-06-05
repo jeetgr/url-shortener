@@ -43,7 +43,6 @@ public class ShortUrlServiceTest {
     @SuppressWarnings("null")
     @Test
     void shouldCreateShortUrl() {
-
         UUID userId = UUID.randomUUID();
 
         CurrentUser currentUser = new CurrentUser(userId, "test@example.com");
@@ -66,5 +65,4 @@ public class ShortUrlServiceTest {
 
         verify(shortUrlRepository, times(1)).save(any());
     }
-
 }

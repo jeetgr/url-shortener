@@ -1,13 +1,16 @@
 package dev.jeetgr.url_shortener.service;
 
-import dev.jeetgr.url_shortener.entity.User;
-import dev.jeetgr.url_shortener.repository.UserRepository;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import jakarta.transaction.Transactional;
+
+import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
+
+import dev.jeetgr.url_shortener.entity.User;
+import dev.jeetgr.url_shortener.repository.UserRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -17,7 +20,6 @@ public class UserService {
 
     @Transactional
     public User createUser() {
-
         User user = new User();
 
         user.setId(UUID.randomUUID());

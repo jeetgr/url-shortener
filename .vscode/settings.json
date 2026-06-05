@@ -1,29 +1,36 @@
 {
   "editor.tabSize": 4,
-  "editor.insertSpaces": true,
-  "editor.detectIndentation": true,
-  "editor.formatOnSave": true,
   "explorer.compactFolders": true,
-  "editor.wordWrap": "on",
-  "editor.codeActionsOnSave": {
-    "source.organizeImports": "explicit"
-  },
   "[java]": {
-    "editor.defaultFormatter": "redhat.java"
+    "editor.defaultFormatter": "dokimos-dev.palantir-java-formatter",
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit",
+      "source.organizeImports": "explicit"
+    }
   },
-  "[sql]": {
-    "editor.defaultFormatter": "adpyke.vscode-sql-formatter",
-    "editor.formatOnSave": true
-  },
+
+  "java.completion.importOrder": [
+    "#", // Static imports (Mockito, Assertions) stay cleanly at the top
+    "java", // Core Java features
+    "javax", // Classic enterprise specs
+    "jakarta", // Essential for Spring Boot 3+ web/data annotations
+    "org.springframework", // Isolates your framework imports together
+    "lombok", // Keeps code-gen annotations organized
+    "org", // Generic open-source third-party libraries
+    "com", // Commercial third-party libraries
+    "" // Your local project packages fall to the bottom
+  ],
+
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "automatic",
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true,
+
+  "[sql]": {
+    "editor.defaultFormatter": "adpyke.vscode-sql-formatter"
+  },
   "sql-formatter.uppercase": true,
   "sql-formatter.linesBetweenQueries": 2,
+
   "java.test.config": {
-    "vmArgs": [
-      "-Duser.timezone=UTC"
-    ]
+    "vmArgs": ["-Duser.timezone=UTC"]
   }
 }

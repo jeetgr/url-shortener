@@ -3,30 +3,27 @@ package dev.jeetgr.url_shortener.filter;
 import java.io.IOException;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+
 @Component
-public class RequestLoggingFilter
-        extends OncePerRequestFilter {
+public class RequestLoggingFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RequestLoggingFilter.class);
 
     @SuppressWarnings("null")
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain) throws ServletException, IOException {
-
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String requestId = UUID.randomUUID().toString();
 
         MDC.put("requestId", requestId);
@@ -34,7 +31,6 @@ public class RequestLoggingFilter
         long startTime = System.currentTimeMillis();
 
         try {
-
             log.info(
                     "Incoming request method={} path={} ip={}",
                     request.getMethod(),
@@ -45,13 +41,8 @@ public class RequestLoggingFilter
 
             long duration = System.currentTimeMillis() - startTime;
 
-            log.info(
-                    "Response status={} completed_in={}ms",
-                    response.getStatus(),
-                    duration);
-
+            log.info("Response status={} completed_in={}ms", response.getStatus(), duration);
         } finally {
-
             MDC.clear();
         }
     }

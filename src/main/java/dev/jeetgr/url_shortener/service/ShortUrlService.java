@@ -4,10 +4,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
+
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import lombok.RequiredArgsConstructor;
 
 import dev.jeetgr.url_shortener.dto.PageResponse;
 import dev.jeetgr.url_shortener.dto.shorturl.CreateShortUrlRequest;
@@ -22,8 +26,6 @@ import dev.jeetgr.url_shortener.repository.ShortUrlRepository;
 import dev.jeetgr.url_shortener.repository.UserRepository;
 import dev.jeetgr.url_shortener.security.CurrentUser;
 import dev.jeetgr.url_shortener.util.ShortCodeGenerator;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -36,14 +38,9 @@ public class ShortUrlService {
     private final AnalyticsService analyticsService;
 
     @Transactional
-    public ShortUrlResponse create(
-            CreateShortUrlRequest request,
-            CurrentUser currentUser) {
-
+    public ShortUrlResponse create(CreateShortUrlRequest request, CurrentUser currentUser) {
         @SuppressWarnings("null")
-        User user = userRepository
-                .findById(currentUser.getId())
-                .orElseThrow();
+        User user = userRepository.findById(currentUser.getId()).orElseThrow();
 
         ShortUrl shortUrl = new ShortUrl();
 
@@ -52,25 +49,16 @@ public class ShortUrlService {
 
         String shortCode;
 
-        if (request.getCustomAlias() != null
-                && !request.getCustomAlias().isBlank()) {
-
+        if (request.getCustomAlias() != null && !request.getCustomAlias().isBlank()) {
             shortCode = request.getCustomAlias();
 
-            if (shortUrlRepository
-                    .findByShortCode(shortCode)
-                    .isPresent()) {
+            if (shortUrlRepository.findByShortCode(shortCode).isPresent()) {
                 throw new ShortCodeAlreadyExistsException();
             }
-
         } else {
-
             do {
                 shortCode = ShortCodeGenerator.generate();
-
-            } while (shortUrlRepository
-                    .findByShortCode(shortCode)
-                    .isPresent());
+            } while (shortUrlRepository.findByShortCode(shortCode).isPresent());
         }
 
         shortUrl.setShortCode(shortCode);
@@ -91,10 +79,7 @@ public class ShortUrlService {
 
     @Cacheable(value = "shortUrls", key = "#shortCode")
     public String getCachedOriginalUrl(String shortCode) {
-
-        ShortUrl shortUrl = shortUrlRepository
-                .findByShortCode(shortCode)
-                .orElseThrow(ShortUrlNotFoundException::new);
+        ShortUrl shortUrl = shortUrlRepository.findByShortCode(shortCode).orElseThrow(ShortUrlNotFoundException::new);
 
         if (shortUrl.getExpiresAt() != null && shortUrl.getExpiresAt().isBefore(Instant.now())) {
             throw new ShortUrlExpiredException();
@@ -104,22 +89,15 @@ public class ShortUrlService {
     }
 
     public String redirect(String shortCode) {
-
         analyticsService.incrementClickCount(shortCode);
 
         return getCachedOriginalUrl(shortCode);
     }
 
     public PageResponse<ShortUrlResponse> getUserShortUrls(CurrentUser currentUser, Pageable pageable) {
+        Page<ShortUrl> page = shortUrlRepository.findAllByUserId(currentUser.getId(), pageable);
 
-        Page<ShortUrl> page = shortUrlRepository
-                .findAllByUserId(
-                        currentUser.getId(),
-                        pageable);
-
-        List<ShortUrlResponse> items = page
-                .getContent()
-                .stream()
+        List<ShortUrlResponse> items = page.getContent().stream()
                 .map(shortUrl -> new ShortUrlResponse(
                         shortUrl.getId(),
                         shortUrl.getOriginalUrl(),
@@ -129,18 +107,12 @@ public class ShortUrlService {
                 .toList();
 
         return new PageResponse<>(
-                items,
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.hasNext());
+                items, page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(), page.hasNext());
     }
 
     @SuppressWarnings("null")
     @Transactional
     public void delete(UUID shortUrlId, CurrentUser currentUser) {
-
         ShortUrl shortUrl = shortUrlRepository
                 .findByIdAndUserId(shortUrlId, currentUser.getId())
                 .orElseThrow(ShortUrlAccessDeniedException::new);

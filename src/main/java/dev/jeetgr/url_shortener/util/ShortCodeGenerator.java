@@ -9,13 +9,10 @@ public class ShortCodeGenerator {
     private static final SecureRandom random = new SecureRandom();
 
     public static String generate() {
-
         StringBuilder builder = new StringBuilder();
 
         for (int i = 0; i < 6; i++) {
-
             int index = random.nextInt(CHARACTERS.length());
-
             builder.append(CHARACTERS.charAt(index));
         }
 

@@ -7,9 +7,10 @@ import java.util.UUID;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import dev.jeetgr.url_shortener.entity.User;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+
+import dev.jeetgr.url_shortener.entity.User;
 
 @Getter
 @RequiredArgsConstructor
@@ -37,7 +38,6 @@ public class CustomUserDetails implements UserDetails {
     }
 
     public CurrentUser getCurrentUser() {
-
         return new CurrentUser(user.getId(), user.getEmail());
     }
 }

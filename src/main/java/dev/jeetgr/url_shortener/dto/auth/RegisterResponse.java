@@ -1,10 +1,10 @@
 package dev.jeetgr.url_shortener.dto.auth;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor

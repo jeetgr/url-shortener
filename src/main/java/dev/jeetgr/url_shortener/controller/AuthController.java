@@ -1,5 +1,11 @@
 package dev.jeetgr.url_shortener.controller;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
@@ -11,18 +17,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import lombok.RequiredArgsConstructor;
+
 import dev.jeetgr.url_shortener.dto.auth.CurrentUserResponse;
 import dev.jeetgr.url_shortener.dto.auth.LoginRequest;
 import dev.jeetgr.url_shortener.dto.auth.RegisterRequest;
 import dev.jeetgr.url_shortener.dto.auth.RegisterResponse;
 import dev.jeetgr.url_shortener.security.CustomUserDetails;
 import dev.jeetgr.url_shortener.service.AuthService;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/auth")
@@ -38,7 +40,6 @@ public class AuthController {
 
     @PostMapping("/login")
     public void login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-
         Authentication authentication = authService.login(request);
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
@@ -49,9 +50,7 @@ public class AuthController {
 
         HttpSession session = httpRequest.getSession(true);
 
-        session.setAttribute(
-                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                context);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
     }
 
     @GetMapping("/me")
@@ -60,10 +59,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public void logout(
-            HttpServletRequest request,
-            HttpServletResponse response) throws ServletException {
-
+    public void logout(HttpServletRequest request, HttpServletResponse response) throws ServletException {
         request.logout();
 
         request.getSession().invalidate();
