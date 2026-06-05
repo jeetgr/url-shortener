@@ -3,6 +3,8 @@ package dev.jeetgr.url_shortener.controller;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,7 +32,7 @@ public class AuthControllerTest {
     void shouldRegisterUser() throws Exception {
         RegisterRequest request = new RegisterRequest();
 
-        request.setEmail("test@example.com");
+        request.setEmail(UUID.randomUUID() + "@example.com");
         request.setPassword("password123");
 
         mockMvc.perform(post("/auth/register")
